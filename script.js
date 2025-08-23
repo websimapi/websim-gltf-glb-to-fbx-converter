@@ -1,15 +1,18 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FBXExporter } from 'three/addons/exporters/FBXExporter.js';
+import * as fflate from 'fflate';
 
 document.addEventListener('DOMContentLoaded', () => {
     const fileInput = document.getElementById('file-input');
     const dropZone = document.getElementById('drop-zone');
     const statusEl = document.getElementById('status');
     const downloadLink = document.getElementById('download-link');
+    const fileLabel = document.getElementById('file-label');
     const fileLabelText = document.getElementById('file-label-text');
     const progressBarContainer = document.querySelector('.progress-bar-container');
     const progressBar = document.querySelector('.progress-bar');
+    const originalFileLabelContent = fileLabel.innerHTML;
 
     const setStatus = (message, isError = false) => {
         statusEl.textContent = message;
@@ -17,13 +20,25 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     
     const setProgress = (value) => {
-        if (value > 0 && value < 100) {
+        if (value > 0) {
             progressBarContainer.style.display = 'block';
         } else {
-             setTimeout(() => progressBarContainer.style.display = 'none', 500);
+             setTimeout(() => {
+                progressBarContainer.style.display = 'none';
+                progressBar.style.width = `0%`;
+             }, 500);
         }
         progressBar.style.width = `${value}%`;
     }
+
+    const resetUI = () => {
+        fileInput.value = ''; // Clear file input
+        fileLabel.innerHTML = originalFileLabelContent; // Restore original dropzone content
+        setStatus('');
+        setProgress(0);
+        downloadLink.style.display = 'none';
+        URL.revokeObjectURL(downloadLink.href); // Clean up object URL
+    };
 
     const handleFile = (file) => {
         if (!file || !/\.(gltf|glb)$/i.test(file.name)) {
@@ -34,7 +49,9 @@ document.addEventListener('DOMContentLoaded', () => {
         setStatus('Reading file...');
         setProgress(10);
         downloadLink.style.display = 'none';
-        fileLabelText.textContent = `Selected: ${file.name}`;
+        
+        // Update file label text directly since we reset the whole innerHTML later
+        dropZone.querySelector('#file-label-text').textContent = `Selected: ${file.name}`;
 
         const reader = new FileReader();
         reader.onload = (event) => {
@@ -50,10 +67,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     // Use a timeout to allow the UI to update before the potentially blocking export process
                     setTimeout(() => {
                         try {
-                            const exporter = new FBXExporter();
+                            const exporter = new FBXExporter({ fflate: fflate });
                             const fbxData = exporter.parse(gltf.scene, { binary: true });
                             
-                            setStatus('Conversion successful!');
+                            setStatus('Conversion successful! Downloading...');
                             setProgress(100);
                             
                             const blob = new Blob([fbxData], { type: 'application/octet-stream' });
@@ -62,7 +79,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             downloadLink.href = url;
                             const originalFilename = file.name.substring(0, file.name.lastIndexOf('.'));
                             downloadLink.download = `${originalFilename}.fbx`;
-                            downloadLink.style.display = 'inline-block';
+                            downloadLink.click(); // Trigger download automatically
+
+                            setTimeout(resetUI, 2000); // Reset UI after a short delay
 
                         } catch (error) {
                             console.error('An error happened during FBX export:', error);
@@ -112,4 +131,3 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('drop', (e) => e.preventDefault(), false);
 
 });
-
