@@ -1,0 +1,143 @@
+:root {
+    --primary-color: #007bff;
+    --primary-hover-color: #0056b3;
+    --background-color: #f7f9fc;
+    --text-color: #333;
+    --border-color: #d1d5da;
+    --card-background: #ffffff;
+    --success-color: #28a745;
+    --error-color: #dc3545;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: var(--background-color);
+    background-image: url('background.png');
+    background-size: cover;
+    background-position: center;
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+#app-container {
+    max-width: 500px;
+    width: 100%;
+    background: var(--card-background);
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    text-align: center;
+    border: 1px solid #e0e0e0;
+}
+
+header h1 {
+    color: #1a1a1a;
+    font-weight: 700;
+    margin-top: 0;
+}
+
+header p {
+    color: #666;
+    margin-bottom: 30px;
+}
+
+#drop-zone {
+    border: 2px dashed var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    background-color: #fdfdff;
+    transition: border-color 0.3s, background-color 0.3s;
+}
+
+#drop-zone.dragover {
+    border-color: var(--primary-color);
+    background-color: #f0f6ff;
+}
+
+#file-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    min-height: 150px;
+}
+
+.upload-icon {
+    width: 50px;
+    height: 50px;
+    margin-bottom: 15px;
+    opacity: 0.7;
+}
+
+#file-label-text {
+    font-weight: 500;
+    color: #555;
+}
+
+#file-label small {
+    color: #888;
+    margin-top: 5px;
+}
+
+#status-container {
+    margin: 20px 0;
+    min-height: 50px;
+}
+
+#status {
+    font-weight: 500;
+    color: #444;
+}
+
+.progress-bar-container {
+    width: 100%;
+    background-color: #e9ecef;
+    border-radius: 5px;
+    overflow: hidden;
+    height: 10px;
+    margin-top: 10px;
+}
+
+.progress-bar {
+    width: 0;
+    height: 100%;
+    background-color: var(--primary-color);
+    transition: width 0.4s ease;
+}
+
+.button {
+    display: inline-block;
+    background-color: var(--success-color);
+    color: white;
+    padding: 12px 25px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.3s;
+    border: none;
+    cursor: pointer;
+}
+
+.button:hover {
+    background-color: #218838;
+}
+
+#download-link.disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+footer {
+    margin-top: 30px;
+    font-size: 0.8em;
+    color: #999;
+}
+
